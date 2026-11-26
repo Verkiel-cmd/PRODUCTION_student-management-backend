@@ -9,6 +9,9 @@ import { OAuth2Client } from 'google-auth-library';
 import nodemailer from 'nodemailer';
 import { randomUUID } from 'crypto';
 import dotenv from 'dotenv';
+import { randomBytes, timingSafeEqual } from 'crypto';
+import xss from 'xss';
+import helmet from 'helmet';
 //import config from './config.js';
 import { fileURLToPath } from 'url';
 import path from 'path';
@@ -165,6 +168,38 @@ app.use(cors({
 
 app.use(express.json());
 
+
+/* ─── Basic XSS input sanitation ─────────────────────────────────────── */
+// Strips HTML tags/control characters from all incoming string values.
+// React still escapes on output; this is defense-in-depth for stored data.
+
+function stripHtml(value) {
+    return typeof value === 'string' ? xss(value) : value;
+}
+
+function sanitizeDeep(input) {
+    if (Array.isArray(input)) return input.map(sanitizeDeep);
+    if (input && typeof input === 'object') {
+        for (const key of Object.keys(input)) {
+            input[key] = sanitizeDeep(input[key]);
+        }
+    }
+    return stripHtml(input);
+}
+
+app.use((req, _res, next) => {
+    req.body = sanitizeDeep(req.body);
+
+    if (req.params && typeof req.params === 'object') {
+        for (const k of Object.keys(req.params)) req.params[k] = sanitizeDeep(req.params[k]);
+    }
+    // req.query is read-only in Express 5 — mutate it, don't reassign it
+    if (req.query && typeof req.query === 'object') {
+        for (const k of Object.keys(req.query)) req.query[k] = sanitizeDeep(req.query[k]);
+    }
+    next();
+});
+
 // --- Multer config for profile picture uploads ---
 //const __filename = fileURLToPath(import.meta.url);
 //const __dirname = path.dirname(__filename);
@@ -191,12 +226,13 @@ app.use(express.json());
 //app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // --- Middleware ---
-app.use((req, res, next) => {
-    console.log(`Request URL: ${req.url}`);
-    console.log(`Request Method: ${req.method}`);
-    console.log(`Request Headers: ${JSON.stringify(req.headers)}`);
-    next();
-});
+app.use(helmet({
+    contentSecurityPolicy: false,      // keep your custom CSP from line 127
+    crossOriginOpenerPolicy: false,    // keep Google OAuth popup working
+    crossOriginResourcePolicy: false   // avoid blocking cross-origin assets
+}));
+
+app.use(helmet());
 
 
 
@@ -232,7 +268,9 @@ const connectionOptions = {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     port: Number(process.env.MYSQLPORT),
-    ssl: { minVersion: 'TLSv1.2' }
+    ssl: { 
+        minVersion: 'TLSv1.2'
+    }
 };
 
 // Connect without selecting a database, then create it if needed.
@@ -286,6 +324,50 @@ const authLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false,
 });
+
+
+/* ─── CSRF protection (session-bound double-submit token) ─────────────── */
+
+// Issues a token tied to the current session and stores it server-side.
+// The frontend helper src/Security/csrf.js already calls this endpoint.
+app.get('/csrf-token', (req, res) => {
+    if (!req.session.csrfToken) {
+        req.session.csrfToken = randomBytes(32).toString('hex');
+    }
+    res.json({ csrfToken: req.session.csrfToken });
+});
+
+// These public/auth endpoints are called with plain axios (no CSRF header)
+// and run before a session exists, so they are exempt.
+const CSRF_EXEMPT = new Set([
+    '/', '/register', '/login', '/google-login', '/logout',
+    '/session', '/check-username', '/auth/validate',
+    '/send-otp', '/verify-otp', '/reset-password',
+    '/csrf-token', '/notification', '/api/user-details'
+]);
+
+function verifyCsrf(req, res, next) {
+    if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+    if (CSRF_EXEMPT.has(req.path)) return next();
+
+    const supplied = req.get('X-CSRF-Token');
+    const expected = req.session?.csrfToken;
+
+    if (!supplied || !expected) {
+        return res.status(403).json({ success: false, message: 'CSRF token missing' });
+    }
+
+    const a = Buffer.from(supplied);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+        return res.status(403).json({ success: false, message: 'Invalid CSRF token' });
+    }
+
+    next();
+}
+
+app.use(verifyCsrf);
+
 
 /* ------------------------------------------------
    ⚠️  CORE SYSTEM LOGIC ⚠️
