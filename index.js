@@ -232,29 +232,6 @@ app.use(helmet({
     crossOriginResourcePolicy: false   // avoid blocking cross-origin assets
 }));
 
-app.use(helmet());
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // --- TiDB startup create the application database before opening app connections
 const dbName = process.env.DB_NAME;
