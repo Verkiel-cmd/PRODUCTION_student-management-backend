@@ -60,6 +60,21 @@ The **licensor** is the individual or entity offering these terms, and the **sof
 
 **Use** means anything you do with the software requiring one of your licenses.
 
+# Student Management System — Backend
+
+Node.js / Express REST API for authentication, OTP verification, student records, and admin operations.
+
+## Architecture & Stack
+- Core: Node.js, Express (`index.js`, `filerole-middleware.js`, `make-admin.js`, `cloudinary.js`)
+- Data & Mail: MySQL (Aiven), Brevo transactional email, Render, GitHub Actions CI/CD
+
+## Verification & Testing
+- Run `npm test` (`index.test.js` / Jest) and validate middleware, CORS, and CSRF configs locally.
+- Keep usage/access notices consistent with `LICENSE.md` (PolyForm Strict License 1.0.0).
+
+## Known Limitations & License
+- PolyForm Strict License 1.0.0 (`LICENSE.md`).
+
 ---
 
 > PROPRIETARY SOFTWARE — NOT OPEN SOURCE
