@@ -62,129 +62,48 @@ The **licensor** is the individual or entity offering these terms, and the **sof
 
 # Student Management System — Backend
 
-Node.js / Express REST API for authentication, OTP verification, student records, and admin operations.
-
-## Architecture & Stack
-- Core: Node.js, Express (`index.js`, `filerole-middleware.js`, `make-admin.js`, `cloudinary.js`)
-- Data & Mail: MySQL (Aiven), Brevo transactional email, Render, GitHub Actions CI/CD
-
-## Verification & Testing
-- Run `npm test` (`index.test.js` / Jest) and validate middleware, CORS, and CSRF configs locally.
-- Keep usage/access notices consistent with `LICENSE.md` (PolyForm Strict License 1.0.0).
-
-## Known Limitations & License
-- PolyForm Strict License 1.0.0 (`LICENSE.md`).
-
----
-
-> PROPRIETARY SOFTWARE — NOT OPEN SOURCE
-> This repository is public for portfolio and demonstration purposes only. Forking, copying, reusing, redistributing, deploying, or running this code, in whole or in part, is NOT permitted without explicit written consent from the maintainer. No setup or installation instructions are provided in this document, intentionally. See the Usage Restrictions section below.
-
----
-
 ## Table of Contents
+1. Overview
+2. Usage & Scope
+3. What It Does
+4. Architecture
+5. Technology Stack
+6. Deployment & Verification
+7. Related Repositories
+8. Maintainer
+9. License
 
-1. [Overview](#overview)
-2. [Usage Restrictions](#usage-restrictions)
-3. [What This Service Does](#what-this-service-does)
-4. [Architecture](#architecture)
-5. [Technology Stack](#technology-stack)
-6. [Deployment](#deployment)
-7. [Related Repositories](#related-repositories)
-8. [Maintainer](#maintainer)
-9. [License](#license)
+## 1. Overview
+Node.js / Express backend API handling authentication, OTP verification, student records, and administrative operations.
 
----
+## 2. Usage & Scope
+Source-available / restricted repository under PolyForm Strict License 1.0.0 (`LICENSE.md`). Do not copy, deploy, or run against live credentials/data without maintainer permission.
 
-## Overview
+## 3. What It Does
+- Authenticates users via an OTP-based verification flow.
+- Manages student records and administrative operations.
+- Sends transactional emails (such as OTP codes).
 
-Student Management System developed and maintained solely by the repository owner. This repository contains the backend service, which handles authentication, student record management, and administrative operations for the platform.
+## 4. Architecture
+- API & Middleware: Express routing (`index.js`, `filerole-middleware.js`, `make-admin.js`, `cloudinary.js`).
+- Persistence & Mail: MySQL (Aiven) and Brevo transactional email.
+- Testing & CI: Jest (`index.test.js`) and GitHub Actions (`.github/workflows`).
 
-This service is live and currently deployed in a **production environment**. It is not a demo, sample, or starter project.
+## 5. Technology Stack
+- Runtime & Framework: Node.js, Express.js
+- Database: MySQL (Aiven)
+- Email & Media: Brevo, Cloudinary
+- Hosting & CI/CD: Render, DNSExit, GitHub Actions
 
----
+## 6. Deployment & Verification
+- Deployed on Render via GitHub Actions on pushes to the main branch.
+- Local check: `npm test` and verify middleware, CORS, CSRF, and environment variables.
 
-## Usage Restrictions
+## 7. Related Repositories
+- `PRODUCTION_student-management-frontend` — React + Vite client deployed on Netlify.
 
-Read this section before interacting with this codebase in any way.
+## 8. Maintainer
+Verkiel-cmd — https://github.com/Verkiel-cmd
 
-- This code is NOT free to use. Public visibility does not imply permission to use, copy, run, or distribute it.
-- Do NOT fork this repository and deploy it, host it, run it locally, or present it as your own, in part or in full.
-- Do NOT copy code from this repository into another project, academic submission, or codebase without prior written permission from the maintainer.
-- Do NOT redistribute, sublicense, or sell any portion of this codebase.
-- This repository is connected to a live authentication system and real student data. It is not intended to be run outside of the maintainer's own controlled environment.
-- Contributions, pull requests, and issues from outside parties are not currently accepted on this repository.
-- Violations of these terms may be subject to takedown requests and/or legal action under applicable copyright law.
-
-If you would like permission to reference, learn from, or reuse any part of this project, contact the maintainer directly. See the Maintainer section below.
-
----
-
-## What This Service Does
-
-This backend exposes the API that the University Veracity platform runs on. At a high level, it is responsible for:
-
-- Authenticating users through a custom OTP-based verification flow
-- Creating, updating, and retrieving student records
-- Supporting administrative operations for the platform's admin dashboard
-- Sending transactional emails, such as OTP codes, to users
-- Serving as the data and logic layer behind the associated frontend client
-
----
-
-## Architecture
-
-| Component | Description |
-|---|---|
-| API Layer | RESTful endpoints built with Express.js |
-| Database | Relational data store (MySQL), hosted on Aiven |
-| Email Service | Transactional email delivery via the Brevo API |
-| Authentication | Custom OTP-based flow, served via a dedicated auth subdomain |
-| CI/CD | Automated build and deployment pipeline via GitHub Actions |
-
----
-
-## Technology Stack
-
-| Category | Technology |
-|---|---|
-| Runtime | Node.js |
-| Framework | Express.js |
-| Database | MySQL (Aiven) |
-| Email Provider | Brevo |
-| Hosting | Render |
-| Domain / DNS | DNSExit (dynamic DNS) |
-| CI/CD | GitHub Actions |
-
----
-
-## Deployment
-
-This service is deployed on **Render**, with continuous integration and deployment managed through the GitHub Actions workflow defined in `.github/workflows`. Any push to the `main` branch by the maintainer triggers the deployment pipeline automatically to a live, production instance.
-
----
-
-## Related Repositories
-
-| Repository | Description |
-|---|---|
-| [PRODUCTION_student-management-frontend](https://github.com/Verkiel-cmd/PRODUCTION_student-management-frontend) | React/Vite client application, deployed on Netlify |
-
----
-
-## Maintainer
-
-**Verkiel-cmd**
-GitHub: [github.com/Verkiel-cmd](https://github.com/Verkiel-cmd)
-
-For permission requests, licensing questions, or reports of unauthorized use, contact the maintainer through GitHub.
-
----
-
-## License
-
-This project is proprietary. All rights reserved.
-
-No part of this repository, including but not limited to source code, configuration files, documentation, and architecture, may be copied, modified, forked, redistributed, sublicensed, deployed, run, or used for any purpose, commercial or non-commercial, without explicit prior written permission from the maintainer.
-
-This repository being publicly visible on GitHub is for portfolio and demonstration purposes ONLY, and does NOT constitute an open source license or grant of usage rights under any implied license, including but not limited to MIT, Apache, or GPL style terms.
+## 9. License
+PolyForm Strict License 1.0.0 (see `LICENSE.md`).
