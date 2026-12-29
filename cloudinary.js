@@ -1,6 +1,10 @@
-import { v2 as cloudinary } from 'cloudinary';
-import { CloudinaryStorage } from 'multer-storage-cloudinary';
+import cloudinaryPkg from 'cloudinary';
+import createCloudinaryStorage from 'multer-storage-cloudinary';
 import multer from 'multer';
+
+const {
+    v2: cloudinary
+} = cloudinaryPkg;
 
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -8,14 +12,14 @@ cloudinary.config({
     api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-const storage = new CloudinaryStorage({
-    cloudinary,
+const storage = new createCloudinaryStorage ({
+    cloudinary: cloudinaryPkg,
     params: {
         folder: 'student-management/profile-pics',
         allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
-        transformation: [{ width: 400, height: 400, crop: 'fill' }],
-    },
-});
+        transformation: [{ width: 400, height: 400, crop:'fill'}],
+    }
+})
 
 const upload = multer({
     storage,
