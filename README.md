@@ -91,7 +91,7 @@ Source-available / restricted repository under PolyForm Strict License 1.0.0 (`L
 
 ## 5. Technology Stack
 - Runtime & Framework: Node.js, Express.js
-- Database: MySQL (Aiven)
+- Database: MySQL - migration from (Aiven —> TiDB)
 - Email & Media: Brevo, Cloudinary
 - Hosting & CI/CD: Render, DNSExit, GitHub Actions
 
