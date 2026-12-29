@@ -275,7 +275,7 @@ const sessionStore = new MySQLStore({
     clearExpired: true,
     checkExpirationInterval: 900000,
     expiration: 86400000
-}, db);
+}, db.promise());
 
 // Add this line BEFORE app.use(session(...))
 app.set('trust proxy', 1);
